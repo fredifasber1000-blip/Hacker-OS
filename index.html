@@ -3,260 +3,147 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Hacker-OS | NetErrror Terminal</title>
-    
+    <title>Hacker-OS | NetErrror Stable</title>
+    <script src="https://copy.sh/v86/libv86.js"></script>
     <style>
-        /* CSS: КІБЕРПАНК-ДИЗАЙН ТА ГРАФІЧНА ОБОЛОНКА */
-        :root {
-            --glow: #00ff41;
-            --bg-dark: #050505;
-            --win-bg: rgba(10, 10, 10, 0.9);
-            --border: 1px solid rgba(0, 255, 65, 0.5);
-        }
+        :root { --glow: #00ff41; --bg: #050505; --win-bg: rgba(10, 10, 10, 0.95); }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; background: #000; color: var(--glow); font-family: monospace; overflow: hidden; }
+        
+        #desktop { height: calc(100% - 45px); padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+        .icon { width: 80px; text-align: center; cursor: pointer; z-index: 5; }
+        .icon-img { font-size: 40px; }
+        .icon-text { font-size: 11px; text-shadow: 0 0 5px var(--glow); }
 
-        body, html {
-            margin: 0; padding: 0; height: 100%; width: 100%;
-            background: radial-gradient(circle, #111 0%, #000 100%);
-            color: var(--glow); font-family: 'Courier New', monospace;
-            overflow: hidden; user-select: none;
+        .window { 
+            position: absolute; width: 90%; height: 65%; background: var(--win-bg); 
+            border: 1px solid var(--glow); box-shadow: 0 0 20px rgba(0,255,65,0.2);
+            display: flex; flex-direction: column; z-index: 100; border-radius: 5px;
         }
+        .title-bar { 
+            background: #111; padding: 10px; display: flex; justify-content: space-between; 
+            border-bottom: 1px solid var(--glow); cursor: move;
+        }
+        .close-btn { color: #ff4444; cursor: pointer; padding: 0 10px; font-weight: bold; border: 1px solid #ff4444; border-radius: 3px; }
+        .window-content { flex-grow: 1; position: relative; background: #000; overflow: hidden; }
 
-        /* Робочий стіл */
-        #desktop {
-            height: calc(100% - 45px); padding: 20px;
-            display: flex; flex-direction: column; gap: 20px; align-content: flex-start;
+        #cyber-keyboard { 
+            position: fixed; bottom: 45px; width: 100%; background: #080808; 
+            border-top: 1px solid var(--glow); display: none; flex-direction: column; padding: 10px; z-index: 1000; 
         }
-        .icon {
-            width: 80px; text-align: center; cursor: pointer; transition: 0.2s;
-            filter: drop-shadow(0 0 5px rgba(0, 255, 65, 0.2));
-        }
-        .icon:active { transform: scale(0.9); }
-        .icon-img { font-size: 40px; margin-bottom: 5px; }
-        .icon-text { font-size: 11px; font-weight: bold; text-transform: uppercase; }
-
-        /* Панель завдань */
-        #taskbar {
-            height: 40px; background: rgba(0, 0, 0, 0.95);
-            border-top: 2px solid var(--glow); display: flex;
-            justify-content: space-between; align-items: center;
-            padding: 0 15px; z-index: 10000;
-        }
-        #clock { font-weight: bold; font-size: 14px; }
-
-        /* Система вікон */
-        .window {
-            position: absolute; width: 90%; height: 60%;
-            background: var(--win-bg); border: var(--border);
-            backdrop-filter: blur(8px); display: flex; flex-direction: column;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            border-radius: 8px 8px 0 0; overflow: hidden;
-        }
-        .title-bar {
-            background: #111; padding: 10px; display: flex;
-            justify-content: space-between; align-items: center;
-            cursor: move; border-bottom: var(--border);
-        }
-        .close-btn { color: #ff4444; font-weight: bold; cursor: pointer; padding: 0 5px; }
-        .window-content { flex-grow: 1; position: relative; overflow: hidden; }
-
-        /* Емуль та Термінал */
-        .v86-screen { width: 100%; height: 100%; background: #000; }
-        .v86-screen canvas { width: 100% !important; height: auto !important; }
-        iframe { width: 100%; height: 100%; border: none; }
-
-        /* КІБЕР-КЛАВІАТУРА */
-        #cyber-keyboard {
-            position: fixed; bottom: 42px; left: 0; width: 100%;
-            background: rgba(5, 5, 5, 0.95); border-top: 1px solid var(--glow);
-            display: none; flex-direction: column; padding: 8px;
-            box-sizing: border-box; z-index: 9999;
-        }
-        .ck-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 5px; }
-        .ck-btn {
-            background: #1a1a1a; border: 1px solid var(--glow); color: var(--glow);
-            padding: 12px 2px; font-size: 11px; font-weight: bold; border-radius: 4px;
-            text-align: center; cursor: pointer;
-        }
-        .ck-btn:active { background: var(--glow); color: #000; }
-        #ck-input-area { display: flex; gap: 5px; }
-        #ck-input {
-            flex-grow: 1; background: #000; border: 1px solid var(--glow);
-            color: var(--glow); padding: 8px; outline: none; font-family: monospace;
-        }
+        .ck-btn { background: #111; border: 1px solid var(--glow); color: var(--glow); padding: 10px; border-radius: 4px; font-size: 12px; }
+        
+        #taskbar { position: fixed; bottom: 0; width: 100%; height: 40px; background: #000; border-top: 2px solid var(--glow); display: flex; align-items: center; padding: 0 15px; box-sizing: border-box; }
     </style>
 </head>
 <body>
 
     <div id="desktop">
-        <div class="icon" onclick="os.openApp('terminal')">
-            <div class="icon-img">🖥️</div>
-            <div class="icon-text">Terminal</div>
-        </div>
-        <div class="icon" onclick="os.openApp('doom')">
-            <div class="icon-img">☢️</div>
-            <div class="icon-text">DOOM</div>
-        </div>
-        <div class="icon" onclick="os.openApp('fifa')">
-            <div class="icon-img">⚽</div>
-            <div class="icon-text">FIFA 12</div>
-        </div>
+        <div class="icon" onclick="os.openApp('terminal')"><div class="icon-img">🖥️</div><div class="icon-text">Terminal</div></div>
+        <div class="icon" onclick="os.openApp('doom')"><div class="icon-img">☢️</div><div class="icon-text">DOOM</div></div>
     </div>
 
     <div id="windows-container"></div>
 
     <div id="cyber-keyboard">
-        <div class="ck-row" id="terminal-keys">
-            <div class="ck-btn" onclick="os.kbdSend('\\x1b')">ESC</div>
-            <div class="ck-btn" onclick="os.kbdSend('\\t')">TAB</div>
-            <div class="ck-btn" onclick="os.kbdSend('ls\\n')">LS</div>
-            <div class="ck-btn" onclick="os.kbdSend('clear\\n')">CLR</div>
-            <div class="ck-btn" onclick="os.kbdSend('\\n')">ENTER</div>
+        <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px;">
+            <button class="ck-btn" onclick="os.kbdSend('\\x1b')">ESC</button>
+            <button class="ck-btn" onclick="os.kbdSend('\\t')">TAB</button>
+            <button class="ck-btn" onclick="os.kbdSend('root\\n')">ROOT</button>
+            <button class="ck-btn" onclick="os.kbdSend('ls\\n')">LS</button>
+            <button class="ck-btn" onclick="os.kbdSend('\\n')">ENT</button>
         </div>
-        <div id="ck-input-area">
-            <input type="text" id="ck-input" placeholder="Команда...">
-            <button class="ck-btn" style="padding: 0 15px;" onclick="os.kbdSubmit()">SEND</button>
-        </div>
+        <input type="text" id="ck-input" placeholder="Enter command..." style="width:100%; background:#000; color:var(--glow); border:1px solid var(--glow); padding:8px; outline:none;">
     </div>
 
-    <div id="taskbar">
-        <div style="font-weight: bold; letter-spacing: 1px;">NETERRROR_OS // ACCESS_GRANTED</div>
-        <div id="clock">00:00:00</div>
-    </div>
-
-    <script src="https://copy.sh/v86/libv86.js"></script>
+    <div id="taskbar">HACKER-OS v3.8_FIX // ONLINE</div>
 
     <script>
-        /* JS: ЛОГІКА СИСТЕМИ ТА КЕРУВАННЯ */
         const os = {
             emulator: null,
-            zIndex: 100,
-
-            init() {
-                // Годинник
-                setInterval(() => {
-                    document.getElementById('clock').innerText = new Date().toLocaleTimeString();
-                }, 1000);
-
-                // Обробка вводу з клавіатури (Enter)
-                document.getElementById('ck-input').addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') this.kbdSubmit();
-                });
-            },
+            zIndex: 1000,
 
             openApp(type) {
                 this.zIndex++;
+                const winId = 'win-' + Math.random().toString(36).substr(2, 9);
                 const win = document.createElement('div');
+                win.id = winId;
                 win.className = 'window';
                 win.style.zIndex = this.zIndex;
-                win.style.top = (20 + (this.zIndex % 10) * 10) + 'px';
-                win.style.left = (20 + (this.zIndex % 10) * 5) + 'px';
+                win.style.top = "50px"; win.style.left = "20px";
 
-                let title = "Process";
                 let content = "";
-
                 if (type === 'terminal') {
-                    title = "root@alpine:~";
-                    content = `<div id="v86-container" class="v86-screen"></div>`;
+                    content = `<div id="v86-screen" style="width:100%; height:100%;"></div>`;
                     document.getElementById('cyber-keyboard').style.display = 'flex';
-                } else if (type === 'doom') {
-                    title = "DOOM_STATION";
+                } else {
                     content = `<iframe src="https://silentspacemarine.com/"></iframe>`;
-                    document.getElementById('cyber-keyboard').style.display = 'none';
-                } else if (type === 'fifa') {
-                    title = "J2ME_EMULATOR [FIFA]";
-                    content = `<div style="padding:20px; text-align:center;">
-                                <p>Завантаження Java-модуля...</p>
-                                <button class="ck-btn" onclick="alert('Емулятор J2ME буде додано у наступному патчі!')">START ENGINE</button>
-                               </div>`;
                 }
 
                 win.innerHTML = `
-                    <div class="title-bar" onmousedown="os.startDrag(event, this.parentElement)" ontouchstart="os.startDrag(event, this.parentElement)">
-                        <span style="font-size:12px;">${title}</span>
-                        <span class="close-btn" onclick="os.closeApp(this.parentElement.parentElement, '${type}')">✕</span>
+                    <div class="title-bar" onmousedown="os.drag(event, '${winId}')" ontouchstart="os.drag(event, '${winId}')">
+                        <span>${type.toUpperCase()}</span>
+                        <span class="close-btn" onclick="os.closeApp('${winId}', '${type}')">X</span>
                     </div>
                     <div class="window-content">${content}</div>
                 `;
 
                 document.getElementById('windows-container').appendChild(win);
-
                 if (type === 'terminal') this.bootLinux();
             },
 
-            closeApp(el, type) {
-                if (type === 'terminal') {
-                    document.getElementById('cyber-keyboard').style.display = 'none';
-                    if (this.emulator) this.emulator.destroy();
+            closeApp(id, type) {
+                const win = document.getElementById(id);
+                if (win) {
+                    if (type === 'terminal' && this.emulator) {
+                        this.emulator.destroy();
+                        this.emulator = null;
+                        document.getElementById('cyber-keyboard').style.display = 'none';
+                    }
+                    win.remove();
                 }
-                el.remove();
             },
 
             bootLinux() {
-                try {
-                    this.emulator = new V86Starter({
-                        wasm_path: "https://copy.sh/v86/v86.wasm",
-                        memory_size: 128 * 1024 * 1024,
-                        vga_js: "https://copy.sh/v86/vga.js",
-                        screen_container: document.getElementById("v86-container"),
-                        bios: { url: "https://copy.sh/v86/bios/seabios.bin" },
-                        vga_bios: { url: "https://copy.sh/v86/bios/vgabios.bin" },
-                        bzimage: { url: "https://copy.sh/v86/images/buildroot-bzimage.bin" },
-                        initrd: { url: "https://copy.sh/v86/images/buildroot-rootfs.bin" },
-                        autostart: true,
-                    });
-                } catch (e) {
-                    console.error("Linux Boot Failed", e);
-                }
+                this.emulator = new V86Starter({
+                    wasm_path: "https://copy.sh/v86/v86.wasm",
+                    memory_size: 64 * 1024 * 1024,
+                    vga_js: "https://copy.sh/v86/vga.js",
+                    screen_container: document.getElementById("v86-screen"),
+                    bios: { url: "https://copy.sh/v86/bios/seabios.bin" },
+                    vga_bios: { url: "https://copy.sh/v86/bios/vgabios.bin" },
+                    bzimage: { url: "https://copy.sh/v86/images/buildroot-bzimage.bin" },
+                    initrd: { url: "https://copy.sh/v86/images/buildroot-rootfs.bin" },
+                    autostart: true,
+                });
             },
 
             kbdSend(data) {
                 if (!this.emulator) return;
-                // Обробка екранованих символів (наприклад \n або \x1b)
                 if (data.startsWith('\\')) {
                     const char = JSON.parse(`"${data}"`);
                     this.emulator.serial0_send(char);
                 } else {
-                    for(let i=0; i<data.length; i++) this.emulator.serial0_send(data[i]);
-                }
-                if (navigator.vibrate) navigator.vibrate(10);
-            },
-
-            kbdSubmit() {
-                const input = document.getElementById('ck-input');
-                if (input.value) {
-                    this.kbdSend(input.value + '\n');
-                    input.value = '';
+                    for(let c of data) this.emulator.serial0_send(c);
                 }
             },
 
-            startDrag(e, el) {
-                e.preventDefault();
-                this.zIndex++;
-                el.style.zIndex = this.zIndex;
+            drag(e, id) {
+                const el = document.getElementById(id);
                 let startX = (e.clientX || e.touches[0].clientX) - el.offsetLeft;
                 let startY = (e.clientY || e.touches[0].clientY) - el.offsetTop;
-
                 const move = (e) => {
                     el.style.left = ((e.clientX || e.touches[0].clientX) - startX) + 'px';
                     el.style.top = ((e.clientY || e.touches[0].clientY) - startY) + 'px';
                 };
-
-                const stop = () => {
-                    document.removeEventListener('mousemove', move);
-                    document.removeEventListener('mouseup', stop);
-                    document.removeEventListener('touchmove', move);
-                    document.removeEventListener('touchend', stop);
-                };
-
-                document.addEventListener('mousemove', move);
-                document.addEventListener('mouseup', stop);
-                document.addEventListener('touchmove', move, {passive: false});
-                document.addEventListener('touchend', stop);
+                const stop = () => { document.removeEventListener('mousemove', move); document.removeEventListener('touchmove', move); };
+                document.addEventListener('mousemove', move); document.addEventListener('touchmove', move, {passive:false});
+                document.addEventListener('mouseup', stop); document.addEventListener('touchend', stop);
             }
         };
 
-        os.init();
+        document.getElementById('ck-input').onkeypress = (e) => {
+            if (e.key === 'Enter') { os.kbdSend(e.target.value + '\\n'); e.target.value = ''; }
+        };
     </script>
 </body>
 </html>
-
